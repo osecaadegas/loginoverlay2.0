@@ -6,20 +6,30 @@
 
 body {
   margin: 0;
-  margin-left: 300px;
   font-family: 'Inter', Arial, sans-serif;
-  background: linear-gradient(135deg, #1a1f2e 0%, #252b3d 25%, #2d3748 50%, #374151 75%, #252b3d 100%);
-  background-attachment: fixed;
+  background: #1a1d23;
   color: #f3f4f6;
   min-height: 100vh;
-  overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  transition: margin-left 0.3s ease;
 }
 
-body.no-sidebar {
-  margin-left: 0;
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  background: #1a1d23;
+}
+
+.main-content {
+  flex: 1;
+  min-height: 100vh;
+  transition: all 0.3s ease;
+  background: #1a1d23;
+}
+
+.main-content.with-sidebar {
+  margin-left: 300px;
 }
 
 /* Stars layer 1 - small stars (only for animated-stars background) */

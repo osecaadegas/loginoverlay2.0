@@ -2,115 +2,114 @@ import { useEffect, useRef } from 'react';
 
 const useDraggable = (enabled = true, storageKey = null) => {
   const elementRef = useRef(null);
-  const isDragging = useRef(false);
-  const startPos = useRef({ x: 0, y: 0 });
-  const currentPos = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const element = elementRef.current;
     if (!element || !enabled) return;
 
-    const handleMouseDown = (e) => {
-      // Only drag if clicking the header or non-interactive area
-      if (e.target.closest('button, input, select, textarea, a')) {
-        return;
-      }
+    let offsetX = 0;
+    let offsetY = 0;
+    let isDragging = false;
 
-      if (e.target.closest('.drag-handle') || !e.target.closest('.no-drag')) {
-        isDragging.current = true;
-        const rect = element.getBoundingClientRect();
-        startPos.current = {
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top
-        };
-        element.style.cursor = 'grabbing';
-        e.preventDefault();
-      }
+    const onMouseDown = (e) => {
+      // Only start drag from drag-handle
+      const dragHandle = e.target.closest('.drag-handle');
+      if (!dragHandle) return;
+
+      // Skip buttons and inputs
+      if (e.target.closest('button, input, select, textarea')) return;
+
+      isDragging = true;
+
+      // Where did we click inside the element?
+      const rect = element.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+
+      element.style.cursor = 'grabbing';
+      document.body.style.userSelect = 'none';
+
+      e.preventDefault();
+      e.stopPropagation();
     };
 
-    const handleMouseMove = (e) => {
-      if (!isDragging.current) return;
+    const onMouseMove = (e) => {
+      if (!isDragging) return;
 
-      currentPos.current = {
-        x: e.clientX - startPos.current.x,
-        y: e.clientY - startPos.current.y
-      };
+      e.preventDefault();
 
-      // Keep within viewport bounds
-      const maxX = window.innerWidth - element.offsetWidth;
+      // New position = mouse position - offset
+      const newX = e.clientX - offsetX;
+      const newY = e.clientY - offsetY;
+
+      // Constrain vertically only
       const maxY = window.innerHeight - element.offsetHeight;
-      
-      const x = Math.max(0, Math.min(currentPos.current.x, maxX));
-      const y = Math.max(0, Math.min(currentPos.current.y, maxY));
+      const finalY = Math.max(0, Math.min(newY, maxY));
 
-      element.style.left = `${x}px`;
-      element.style.top = `${y}px`;
-      element.style.transform = 'none';
+      element.style.left = `${newX}px`;
+      element.style.top = `${finalY}px`;
     };
 
-    const handleMouseUp = () => {
-      if (isDragging.current) {
-        isDragging.current = false;
-        element.style.cursor = 'grab';
-        
-        // Save position to localStorage
-        if (storageKey) {
-          const position = {
-            left: element.style.left,
-            top: element.style.top
-          };
-          localStorage.setItem(`panel-position-${storageKey}`, JSON.stringify(position));
-        }
+    const onMouseUp = () => {
+      if (!isDragging) return;
+
+      isDragging = false;
+      element.style.cursor = 'grab';
+      document.body.style.userSelect = '';
+
+      // Save position
+      if (storageKey) {
+        localStorage.setItem(`drag-${storageKey}`, JSON.stringify({
+          left: element.style.left,
+          top: element.style.top
+        }));
       }
     };
 
-    element.addEventListener('mousedown', handleMouseDown);
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-
-    // Initialize position styles
+    // Setup
     element.style.position = 'fixed';
     element.style.cursor = 'grab';
-    
-    // Try to restore position from localStorage or center the element
-    requestAnimationFrame(() => {
-      let positionRestored = false;
-      
+    element.style.margin = '0';
+    element.style.transform = 'none';
+
+    // Initial position
+    setTimeout(() => {
+      let restored = false;
+
       if (storageKey) {
-        const savedPosition = localStorage.getItem(`panel-position-${storageKey}`);
-        if (savedPosition) {
-          try {
-            const { left, top } = JSON.parse(savedPosition);
-            if (left && top) {
-              element.style.left = left;
-              element.style.top = top;
-              element.style.transform = 'none';
-              positionRestored = true;
-            }
-          } catch (e) {
-            console.warn('Failed to restore panel position:', e);
+        try {
+          const saved = localStorage.getItem(`drag-${storageKey}`);
+          if (saved) {
+            const pos = JSON.parse(saved);
+            element.style.left = pos.left;
+            element.style.top = pos.top;
+            restored = true;
           }
-        }
+        } catch (e) {}
       }
-      
-      // Center on first render if not already positioned and no saved position
-      if (!positionRestored) {
-        const x = (window.innerWidth - element.offsetWidth) / 2;
-        const y = (window.innerHeight - element.offsetHeight) / 2;
+
+      if (!restored) {
+        const x = Math.max(0, (window.innerWidth - element.offsetWidth) / 2);
+        const y = Math.max(0, (window.innerHeight - element.offsetHeight) / 2);
         element.style.left = `${x}px`;
         element.style.top = `${y}px`;
-        element.style.transform = 'none';
       }
-    });
+    }, 10);
+
+    // Attach listeners
+    element.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
 
     return () => {
-      element.removeEventListener('mousedown', handleMouseDown);
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
+      element.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
     };
   }, [enabled, storageKey]);
 
   return elementRef;
 };
 
+export { useDraggable };
 export default useDraggable;

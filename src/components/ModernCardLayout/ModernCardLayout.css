@@ -170,7 +170,6 @@
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
-} filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
   opacity: 1;
   will-change: transform;
 }

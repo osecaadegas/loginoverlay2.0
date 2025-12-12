@@ -1,8 +1,7 @@
 .se-panel {
   min-height: 100vh;
   padding: 40px 20px 40px;
-  background: linear-gradient(135deg, #1a1f2e 0%, #252b3d 25%, #2d3748 50%, #374151 75%, #252b3d 100%);
-  background-attachment: fixed;
+  background: #1a1d23;
 }
 
 .se-header {

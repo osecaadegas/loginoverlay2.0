@@ -17,106 +17,43 @@ import TournamentsPage from './components/TournamentsPage/TournamentsPage';
 import GuessBalancePage from './components/GuessBalancePage/GuessBalancePage';
 import GiveawaysPage from './components/GiveawaysPage/GiveawaysPage';
 import { checkUserAccess } from './utils/adminUtils';
-import Navbar from './components/OverlayComponents/Widgets/Navbar/Navbar';
-import BonusList from './components/OverlayComponents/NewOverlay/BonusHunt/BonusList/BonusList';
 import BonusHuntStats from './components/BonusHuntStats/BonusHuntStats';
 import ModernCardLayout from './components/ModernCardLayout/ModernCardLayout';
 import ModernSidebarLayout from './components/ModernSidebarLayout/ModernSidebarLayout';
-import CurrentlyOpening from './components/OverlayComponents/NewOverlay/BonusHunt/CurrentlyOpening/CurrentlyOpening';
-import BHPanel from './components/OverlayComponents/Controls/BHPanel/BHPanel';
-import CircularSidebar from './components/OverlayComponents/Controls/CircularSidebar/CircularSidebar';
-import BonusOpening from './components/OverlayComponents/NewOverlay/BonusHunt/BonusOpening/BonusOpening';
 import EditSlots from './components/EditSlots/EditSlots';
 import CustomizationPanel from './components/CustomizationPanel/CustomizationPanel';
 import TutorialPanel from './components/TutorialPanel/TutorialPanel';
-import TournamentPanel from './components/OverlayComponents/Controls/TournamentPanel/TournamentPanel';
 import GiveawayPanel from './components/GiveawayPanel/GiveawayPanel';
-import RandomSlotPicker from './components/OverlayComponents/Games/RandomSlotPicker/RandomSlotPicker';
 import ArtAdPanel from './components/ArtAdPanel/ArtAdPanel';
-import SlotMachine from './components/SlotMachine/SlotMachine';
-import SlotMachineOverlay from './components/OverlayComponents/Games/SlotMachineOverlay/SlotMachineOverlay';
-import CoinFlip from './components/OverlayComponents/Games/CoinFlip/CoinFlip';
-import SpotifyWidget from './components/OverlayComponents/Widgets/SpotifyWidget/SpotifyWidget';
 import TwitchChat from './components/TwitchChat/TwitchChat';
 import Blackjack from './components/Blackjack/Blackjack';
 import Mines from './components/Mines/Mines';
 import SlotManagerPage from './components/SlotManager/SlotManagerPage';
 import CustomizationPage from './components/CustomizationPanel/CustomizationPage';
-import RandomSlotPage from './components/OverlayComponents/Games/RandomSlotPicker/RandomSlotPage';
-import TournamentPage from './components/OverlayComponents/Controls/TournamentPanel/TournamentPage';
 import GiveawayPage from './components/GiveawayPanel/GiveawayPage';
 import ArtAdPage from './components/ArtAdPanel/ArtAdPage';
 import TutorialPage from './components/TutorialPanel/TutorialPage';
 import WidgetsPage from './components/WidgetsPage/WidgetsPage';
 import SpotifyWidgetControl from './components/Widgets/SpotifyWidgetControl';
 import SpotifyWidgetDisplay from './components/Widgets/SpotifyWidgetDisplay';
-import { getUserOverlayState, subscribeToOverlayState, unsubscribe } from './utils/overlayUtils';
-
-// Widget wrapper for clean OBS display (no layout, transparent background)
-function WidgetWrapper({ children }) {
-  useEffect(() => {
-    // Set body styles for clean widget display
-    document.body.style.background = 'transparent';
-    document.body.style.overflow = 'hidden';
-    document.body.style.margin = '0';
-    document.body.style.marginLeft = '0';
-    document.documentElement.style.background = 'transparent';
-    
-    return () => {
-      // Cleanup on unmount
-      document.body.style.background = '';
-      document.body.style.overflow = '';
-      document.body.style.margin = '';
-      document.body.style.marginLeft = '';
-      document.documentElement.style.background = '';
-    };
-  }, []);
-
-  return <div style={{ background: 'transparent', width: '100vw', height: '100vh', position: 'fixed', top: 0, left: 0 }}>{children}</div>;
-}
-import RedemptionNotification from './components/OverlayComponents/Widgets/RedemptionNotification/RedemptionNotification';
 import { useStreamElements } from './context/StreamElementsContext';
 import ProtectedAdminRoute from './components/ProtectedRoute/ProtectedAdminRoute';
+import VoucherManager from './components/VoucherManager/VoucherManager';
+import VoucherRedeemPage from './components/VoucherRedeemPage/VoucherRedeemPage';
+import GiveawayCreator from './components/GiveawayCreator/GiveawayCreator';
+import OverlayControls from './components/OverlayControls/OverlayControls';
+import Overlay from './components/Overlay/Overlay';
 
 function AppContent({ isAdminOverlay = false }) {
   const location = useLocation();
   const { user } = useAuth();
   const { layoutMode, setLayoutMode } = useBonusHunt();
   const { latestRedemption, setLatestRedemption } = useStreamElements();
-  const [showBHPanel, setShowBHPanel] = useState(false);
-  const [showStatsPanel, setShowStatsPanel] = useState(false);
-  const [showBonusOpening, setShowBonusOpening] = useState(false);
-  const [showBHStats, setShowBHStats] = useState(() => localStorage.getItem('showBHStats') !== 'false');
-  const [showBHCards, setShowBHCards] = useState(() => localStorage.getItem('showBHCards') !== 'false');
-  const [showEditSlots, setShowEditSlots] = useState(false);
-  const [showCustomization, setShowCustomization] = useState(false);
-  const [selectedBonusId, setSelectedBonusId] = useState(null);
-  const [showTutorial, setShowTutorial] = useState(false);
-  const [showTournament, setShowTournament] = useState(false);
-  const [showGiveaway, setShowGiveaway] = useState(false);
-  const [showRandomSlot, setShowRandomSlot] = useState(false);
-  const [showArtAd, setShowArtAd] = useState(false);
-  const [showSlotMachine, setShowSlotMachine] = useState(false);
-  const [showCoinFlip, setShowCoinFlip] = useState(false);
-  const [isLocked, setIsLocked] = useState(false);
-  const [showSpotify, setShowSpotify] = useState(() => localStorage.getItem('showSpotify') === 'true');
-  const [showTwitchChatWidget, setShowTwitchChatWidget] = useState(() => localStorage.getItem('showTwitchChat') === 'true');
-  const [chatSettings, setChatSettings] = useState(() => {
-    const settings = localStorage.getItem('overlaySettings');
-    if (settings) {
-      const parsed = JSON.parse(settings);
-      return {
-        position: parsed.chatPosition || 'bottom-right',
-        width: parsed.chatWidth || 350,
-        height: parsed.chatHeight || 500
-      };
-    }
-    return { position: 'bottom-right', width: 350, height: 500 };
-  });
+  // Removed overlay-related state
 
   // Toggle body class based on current route
   useEffect(() => {
-    if (location.pathname === '/overlay' || location.pathname === '/admin-overlay') {
+    if (location.pathname === '/overlay' || location.pathname === '/admin-overlay' || location.pathname === '/premium/overlay') {
       document.body.classList.add('no-sidebar');
     } else {
       document.body.classList.remove('no-sidebar');
@@ -655,15 +592,19 @@ function ProtectedOverlay({ isAdminOverlay = false }) {
 function LayoutWrapper({ children }) {
   const location = useLocation();
   const isWidgetRoute = location.pathname.startsWith('/widgets/');
+  const isPremiumOverlay = location.pathname === '/premium/overlay';
   const showSidebar = location.pathname !== '/overlay' && 
                       location.pathname !== '/admin-overlay' && 
-                      !isWidgetRoute;
+                      !isWidgetRoute &&
+                      !isPremiumOverlay;
 
   return (
-    <>
+    <div className="app-layout">
       {showSidebar && <Sidebar />}
-      {children}
-    </>
+      <div className={showSidebar ? 'main-content with-sidebar' : 'main-content'}>
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -675,54 +616,47 @@ function App() {
           <BrowserRouter>
             <LayoutWrapper>
               <Routes>
-                <Route path="/" element={<LandingPage />} />
+                <Route path="/" element={<StreamPage />} />
                 <Route path="/offers" element={<OffersPage />} />
-                <Route path="/stream" element={<StreamPage />} />
+                <Route path="/" element={<StreamPage />} />
                 <Route path="/tournaments" element={<TournamentsPage />} />
                 <Route path="/guess-balance" element={<GuessBalancePage />} />
                 <Route path="/giveaways" element={<GiveawaysPage />} />
+                <Route path="/vouchers" element={<VoucherRedeemPage />} />
                 <Route path="/games/dice" element={<GamesPage gameType="dice" />} />
                 <Route path="/games/roulette" element={<GamesPage gameType="roulette" />} />
-                <Route path="/games/slots" element={<SlotMachine />} />
                 <Route path="/games/blackjack" element={<Blackjack />} />
                 <Route path="/games/mines" element={<Mines />} />
-                <Route path="/about" element={<AboutPage />} />
                 <Route path="/points" element={<StreamElementsPanel />} />
                 <Route path="/streamelements" element={<StreamElementsPanel />} />
                 <Route path="/points-manager" element={<PointsManager />} />
-                <Route path="/overlay" element={<ProtectedOverlay />} />
-                <Route path="/admin-overlay" element={
-                  <ProtectedAdminRoute>
-                    <ProtectedOverlay isAdminOverlay={true} />
-                  </ProtectedAdminRoute>
-                } />
-                <Route path="/overlay/slot-manager" element={<SlotManagerPage />} />
-                <Route path="/overlay/widgets" element={<WidgetsPage />} />
-                <Route path="/overlay/widgets/spotify" element={<SpotifyWidgetControl />} />
+
                 
-                {/* Admin Overlay Widget Routes */}
-                <Route path="/admin-overlay/widgets" element={
+                {/* Premium Routes - For premium users */}
+                <Route path="/premium/overlay-controls" element={<OverlayControls />} />
+                <Route path="/premium/overlay" element={<Overlay />} />
+
+                {/* WebMod Routes - For admins and slot_modders */}
+                <Route path="/webmod/slot-manager" element={<SlotManagerPage />} />
+                <Route path="/webmod/points-manager" element={<PointsManager />} />
+                <Route path="/webmod/voucher-manager" element={
                   <ProtectedAdminRoute>
-                    <WidgetsPage />
+                    <VoucherManager />
                   </ProtectedAdminRoute>
                 } />
-                <Route path="/admin-overlay/widgets/spotify" element={
+                <Route path="/webmod/giveaway-creator" element={
                   <ProtectedAdminRoute>
-                    <SpotifyWidgetControl />
+                    <GiveawayCreator />
+                  </ProtectedAdminRoute>
+                } />
+                <Route path="/webmod/edit-slots" element={
+                  <ProtectedAdminRoute>
+                    <EditSlots />
                   </ProtectedAdminRoute>
                 } />
                 
-                {/* Widget Display (for OBS) */}
-                <Route path="/widgets/spotify/:userId" element={
-                  <WidgetWrapper>
-                    <SpotifyWidgetDisplay />
-                  </WidgetWrapper>
-                } />
-                <Route path="/overlay/customization" element={<CustomizationPage />} />
-                <Route path="/overlay/random-slot" element={<RandomSlotPage />} />
-                <Route path="/overlay/giveaway" element={<GiveawayPage />} />
-                <Route path="/overlay/art-ad" element={<ArtAdPage />} />
-                <Route path="/overlay/tutorial" element={<TutorialPage />} />
+
+                
                 <Route path="/admin" element={<AdminPanel />} />
               </Routes>
             </LayoutWrapper>

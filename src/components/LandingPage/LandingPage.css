@@ -1,7 +1,6 @@
 .landing-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #1a1f2e 0%, #252b3d 25%, #2d3748 50%, #374151 75%, #252b3d 100%);
-  background-attachment: fixed;
+  background: #1a1d23;
 }
 
 /* Hero Section */
@@ -116,7 +115,7 @@
 /* Features Section */
 .features-section {
   padding: 100px 40px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.5);
 }
 
 .features-container {
@@ -150,9 +149,9 @@
 }
 
 .feature-card {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   padding: 40px 32px;
   border-radius: 20px;
   transition: all 0.3s;
@@ -178,10 +177,10 @@
 }
 
 .feature-card:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.6);
   border-color: rgba(212, 175, 55, 0.3);
   transform: translateY(-8px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
 
 .feature-icon-wrapper {

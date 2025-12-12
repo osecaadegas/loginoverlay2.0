@@ -2,40 +2,37 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useAdmin } from '../../hooks/useAdmin';
+import { usePremium } from '../../hooks/usePremium';
 import { useStreamElements } from '../../context/StreamElementsContext';
 import { checkUserAccess } from '../../utils/adminUtils';
 import { supabase } from '../../config/supabaseClient';
 import './Sidebar.css';
 
 export default function Sidebar() {
-  const [hasOverlayAccess, setHasOverlayAccess] = useState(false);
+
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   const [showGamesDropdown, setShowGamesDropdown] = useState(false);
   const [showStreamDropdown, setShowStreamDropdown] = useState(false);
-  const [showOverlayDropdown, setShowOverlayDropdown] = useState(false);
+  const [showPremiumDropdown, setShowPremiumDropdown] = useState(false);
+  const [showWebModDropdown, setShowWebModDropdown] = useState(false);
   const { user, signOut } = useAuth();
   const { isAdmin, isModerator, isSlotModder } = useAdmin();
+  const { isPremium } = usePremium();
   const { points, loading: pointsLoading } = useStreamElements();
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Don't show sidebar on overlay pages
-  if (location.pathname === '/overlay' || location.pathname === '/admin-overlay') {
-    return null;
-  }
 
-  // Check overlay access when user changes
-  useEffect(() => {
-    const checkAccess = async () => {
-      if (user) {
-        const { hasAccess } = await checkUserAccess(user.id);
-        setHasOverlayAccess(hasAccess);
-      } else {
-        setHasOverlayAccess(false);
-      }
-    };
-    checkAccess();
-  }, [user]);
+
+  // Check overlay access when user changes (unused - can be removed if needed)
+  // useEffect(() => {
+  //   const checkAccess = async () => {
+  //     if (user) {
+  //       const { hasAccess } = await checkUserAccess(user.id);
+  //     }
+  //   };
+  //   checkAccess();
+  // }, [user]);
 
   const handleNavigation = (path) => {
     navigate(path);
@@ -128,12 +125,6 @@ export default function Sidebar() {
 
   const menuItems = [
     { 
-      icon: <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>, 
-      label: 'Home', 
-      path: '/', 
-      show: true 
-    },
-    { 
       icon: <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg>, 
       label: 'Casino Offers', 
       path: '/offers', 
@@ -158,24 +149,12 @@ export default function Sidebar() {
       path: '/points-manager', 
       show: isModerator 
     },
-    { 
-      icon: <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>, 
-      label: 'Overlay', 
-      path: '/overlay', 
-      show: hasOverlayAccess,
-      isDropdown: true
-    },
+
     { 
       icon: <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5.5-2.5l7.51-3.49L17.5 6.5 9.99 9.99 6.5 17.5zm5.5-6.6c.61 0 1.1.49 1.1 1.1s-.49 1.1-1.1 1.1-1.1-.49-1.1-1.1.49-1.1 1.1-1.1z"/></svg>, 
       label: 'Admin Panel', 
       path: '/admin', 
       show: isAdmin 
-    },
-    { 
-      icon: <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>, 
-      label: 'About Us', 
-      path: '/about', 
-      show: true 
     },
   ];
 
@@ -212,7 +191,18 @@ export default function Sidebar() {
         )}
 
         <nav className="sidebar-nav">
-          {menuItems.slice(0, 3).map((item, index) => 
+          {/* Home (Live Stream) - Standalone at top */}
+          <button
+            className={`sidebar-item ${isActive('/') ? 'active' : ''}`}
+            onClick={() => handleNavigation('/')}
+          >
+            <span className="sidebar-icon">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            </span>
+            <span className="sidebar-label">Home</span>
+          </button>
+
+          {menuItems.slice(0, 2).map((item, index) => 
             item.show ? (
               <button
                 key={index}
@@ -225,131 +215,21 @@ export default function Sidebar() {
             ) : null
           )}
 
-          {/* Games dropdown */}
-          {menuItems[3].show && (
-            <div className="sidebar-item-wrapper">
-              <button
-                className={`sidebar-item ${showGamesDropdown ? 'active' : ''}`}
-                onClick={() => setShowGamesDropdown(!showGamesDropdown)}
-              >
-                <span className="sidebar-icon">{menuItems[3].icon}</span>
-                <span className="sidebar-label">{menuItems[3].label}</span>
-                <span className={`dropdown-arrow ${showGamesDropdown ? 'open' : ''}`}>▼</span>
-              </button>
-
-              {showGamesDropdown && (
-                <div className="sidebar-dropdown">
-                  <button
-                    className={`sidebar-subitem ${isActive('/games/blackjack') ? 'active' : ''}`}
-                    onClick={() => handleNavigation('/games/blackjack')}
-                  >
-                    <span className="subitem-icon">🃏</span>
-                    <span className="subitem-label">Blackjack</span>
-                  </button>
-                  <button
-                    className={`sidebar-subitem ${isActive('/games/mines') ? 'active' : ''}`}
-                    onClick={() => handleNavigation('/games/mines')}
-                  >
-                    <span className="subitem-icon">💣</span>
-                    <span className="subitem-label">Mines</span>
-                  </button>
-                  <button
-                    className={`sidebar-subitem ${isActive('/games/slots') ? 'active' : ''}`}
-                    onClick={() => handleNavigation('/games/slots')}
-                  >
-                    <span className="subitem-icon">⚡</span>
-                    <span className="subitem-label">Divine Fortune</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Points Manager */}
-          {menuItems[4].show && (
-            <button
-              className={`sidebar-item ${isActive(menuItems[4].path) ? 'active' : ''}`}
-              onClick={() => handleNavigation(menuItems[4].path)}
-            >
-              <span className="sidebar-icon">{menuItems[4].icon}</span>
-              <span className="sidebar-label">{menuItems[4].label}</span>
-            </button>
-          )}
-
-          {/* Overlay dropdown */}
-          {menuItems[5].show && (
-            <div className="sidebar-item-wrapper">
-              <button
-                className={`sidebar-item ${showOverlayDropdown || isActive('/overlay') || isActive('/overlay/slot-manager') ? 'active' : ''}`}
-                onClick={() => setShowOverlayDropdown(!showOverlayDropdown)}
-              >
-                <span className="sidebar-icon">{menuItems[5].icon}</span>
-                <span className="sidebar-label">{menuItems[5].label}</span>
-                <span className={`dropdown-arrow ${showOverlayDropdown ? 'open' : ''}`}>▼</span>
-              </button>
-
-              {showOverlayDropdown && (
-                <div className="sidebar-dropdown">
-                  <button
-                    className={`sidebar-subitem ${isActive(isAdmin ? '/admin-overlay' : '/overlay') ? 'active' : ''}`}
-                    onClick={() => handleNavigation(isAdmin ? '/admin-overlay' : '/overlay')}
-                  >
-                    <span className="subitem-icon">📺</span>
-                    <span className="subitem-label">Overlay View</span>
-                  </button>
-                  <button
-                    className={`sidebar-subitem ${isActive('/overlay/widgets') ? 'active' : ''}`}
-                    onClick={() => handleNavigation('/overlay/widgets')}
-                  >
-                    <span className="subitem-icon">🧩</span>
-                    <span className="subitem-label">Widgets</span>
-                  </button>
-                  {isSlotModder && (
-                    <button
-                      className={`sidebar-subitem ${isActive('/overlay/slot-manager') ? 'active' : ''}`}
-                      onClick={() => handleNavigation('/overlay/slot-manager')}
-                    >
-                      <span className="subitem-icon">🎰</span>
-                      <span className="subitem-label">Slot Manager</span>
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          {menuItems[6].show && (
-            <button
-              className={`sidebar-item ${isActive(menuItems[6].path) ? 'active' : ''}`}
-              onClick={() => handleNavigation(menuItems[6].path)}
-            >
-              <span className="sidebar-icon">{menuItems[6].icon}</span>
-              <span className="sidebar-label">{menuItems[6].label}</span>
-            </button>
-          )}
-
-          {/* Stream dropdown */}
+          {/* Community dropdown - Tournaments, Giveaways, etc */}
           <div className="sidebar-item-wrapper">
             <button
               className={`sidebar-item ${showStreamDropdown ? 'active' : ''}`}
               onClick={() => setShowStreamDropdown(!showStreamDropdown)}
             >
               <span className="sidebar-icon">
-                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
               </span>
-              <span className="sidebar-label">Stream</span>
+              <span className="sidebar-label">Community</span>
               <span className={`dropdown-arrow ${showStreamDropdown ? 'open' : ''}`}>▼</span>
             </button>
 
             {showStreamDropdown && (
               <div className="sidebar-dropdown">
-                <button
-                  className={`sidebar-subitem ${isActive('/stream') ? 'active' : ''}`}
-                  onClick={() => handleNavigation('/stream')}
-                >
-                  <span className="subitem-icon">📺</span>
-                  <span className="subitem-label">Live Stream</span>
-                </button>
                 <button
                   className={`sidebar-subitem ${isActive('/tournaments') ? 'active' : ''}`}
                   onClick={() => handleNavigation('/tournaments')}
@@ -371,18 +251,156 @@ export default function Sidebar() {
                   <span className="subitem-icon">🎁</span>
                   <span className="subitem-label">Giveaways</span>
                 </button>
+                <button
+                  className={`sidebar-subitem ${isActive('/vouchers') ? 'active' : ''}`}
+                  onClick={() => handleNavigation('/vouchers')}
+                >
+                  <span className="subitem-icon">🎟️</span>
+                  <span className="subitem-label">Vouchers</span>
+                </button>
               </div>
             )}
           </div>
 
-          {/* About Us */}
-          {menuItems[7].show && (
+          {/* Games dropdown */}
+          {menuItems[2].show && (
+            <div className="sidebar-item-wrapper">
+              <button
+                className={`sidebar-item ${showGamesDropdown ? 'active' : ''}`}
+                onClick={() => setShowGamesDropdown(!showGamesDropdown)}
+              >
+                <span className="sidebar-icon">{menuItems[2].icon}</span>
+                <span className="sidebar-label">{menuItems[2].label}</span>
+                <span className={`dropdown-arrow ${showGamesDropdown ? 'open' : ''}`}>▼</span>
+              </button>
+
+              {showGamesDropdown && (
+                <div className="sidebar-dropdown">
+                  <button
+                    className={`sidebar-subitem ${isActive('/games/blackjack') ? 'active' : ''}`}
+                    onClick={() => handleNavigation('/games/blackjack')}
+                  >
+                    <span className="subitem-icon">🃏</span>
+                    <span className="subitem-label">Blackjack</span>
+                  </button>
+                  <button
+                    className={`sidebar-subitem ${isActive('/games/mines') ? 'active' : ''}`}
+                    onClick={() => handleNavigation('/games/mines')}
+                  >
+                    <span className="subitem-icon">💣</span>
+                    <span className="subitem-label">Mines</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Premium dropdown - Available for premium users only */}
+          {isPremium && (
+            <div className="sidebar-item-wrapper">
+              <button
+                className={`sidebar-item ${showPremiumDropdown ? 'active' : ''}`}
+                onClick={() => setShowPremiumDropdown(!showPremiumDropdown)}
+              >
+                <span className="sidebar-icon">
+                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12 2L4 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-8-5zm0 16.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V9.3l7-4.66v14.35z"/></svg>
+                </span>
+                <span className="sidebar-label">Premium</span>
+                <span className={`dropdown-arrow ${showPremiumDropdown ? 'open' : ''}`}>▼</span>
+              </button>
+
+              {showPremiumDropdown && (
+                <div className="sidebar-dropdown">
+                  <button
+                    className={`sidebar-subitem ${isActive('/premium/overlay') ? 'active' : ''}`}
+                    onClick={() => handleNavigation('/premium/overlay')}
+                  >
+                    <span className="subitem-icon">📺</span>
+                    <span className="subitem-label">Overlay</span>
+                  </button>
+                  <button
+                    className={`sidebar-subitem ${isActive('/premium/overlay-controls') ? 'active' : ''}`}
+                    onClick={() => handleNavigation('/premium/overlay-controls')}
+                  >
+                    <span className="subitem-icon">🎛️</span>
+                    <span className="subitem-label">Overlay Controls</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* WebMod dropdown - Only for admins and slot_modders */}
+          {(isAdmin || isSlotModder) && (
+            <div className="sidebar-item-wrapper">
+              <button
+                className={`sidebar-item ${showWebModDropdown ? 'active' : ''}`}
+                onClick={() => setShowWebModDropdown(!showWebModDropdown)}
+              >
+                <span className="sidebar-icon">
+                  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
+                </span>
+                <span className="sidebar-label">WebMod</span>
+                <span className={`dropdown-arrow ${showWebModDropdown ? 'open' : ''}`}>▼</span>
+              </button>
+
+              {showWebModDropdown && (
+                <div className="sidebar-dropdown">
+                  {isSlotModder && (
+                    <button
+                      className={`sidebar-subitem ${isActive('/webmod/slot-manager') ? 'active' : ''}`}
+                      onClick={() => handleNavigation('/webmod/slot-manager')}
+                    >
+                      <span className="subitem-icon">🎰</span>
+                      <span className="subitem-label">Slot Manager</span>
+                    </button>
+                  )}
+                  {isModerator && (
+                    <button
+                      className={`sidebar-subitem ${isActive('/webmod/points-manager') ? 'active' : ''}`}
+                      onClick={() => handleNavigation('/webmod/points-manager')}
+                    >
+                      <span className="subitem-icon">🎁</span>
+                      <span className="subitem-label">Points Manager</span>
+                    </button>
+                  )}
+                  {isAdmin && (
+                    <>
+                      <button
+                        className={`sidebar-subitem ${isActive('/webmod/voucher-manager') ? 'active' : ''}`}
+                        onClick={() => handleNavigation('/webmod/voucher-manager')}
+                      >
+                        <span className="subitem-icon">🎟️</span>
+                        <span className="subitem-label">Voucher Manager</span>
+                      </button>
+                      <button
+                        className={`sidebar-subitem ${isActive('/webmod/giveaway-creator') ? 'active' : ''}`}
+                        onClick={() => handleNavigation('/webmod/giveaway-creator')}
+                      >
+                        <span className="subitem-icon">🎁</span>
+                        <span className="subitem-label">Giveaway Creator</span>
+                      </button>
+                      <button
+                        className={`sidebar-subitem ${isActive('/webmod/edit-slots') ? 'active' : ''}`}
+                        onClick={() => handleNavigation('/webmod/edit-slots')}
+                      >
+                        <span className="subitem-icon">✏️</span>
+                        <span className="subitem-label">Edit Slots</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {menuItems[4].show && (
             <button
-              className={`sidebar-item ${isActive(menuItems[7].path) ? 'active' : ''}`}
-              onClick={() => handleNavigation(menuItems[7].path)}
+              className={`sidebar-item ${isActive(menuItems[4].path) ? 'active' : ''}`}
+              onClick={() => handleNavigation(menuItems[4].path)}
             >
-              <span className="sidebar-icon">{menuItems[7].icon}</span>
-              <span className="sidebar-label">{menuItems[7].label}</span>
+              <span className="sidebar-icon">{menuItems[4].icon}</span>
+              <span className="sidebar-label">{menuItems[4].label}</span>
             </button>
           )}
 
