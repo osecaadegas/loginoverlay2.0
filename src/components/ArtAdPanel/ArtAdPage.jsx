@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAdmin } from '../../hooks/useAdmin';
 import { useEffect } from 'react';
 import ArtAdPanel from './ArtAdPanel';
-import '../CustomizationPanel/CustomizationPage.css';
 
 const ArtAdPage = () => {
   const { isAdmin, isModerator, isPremium, loading } = useAdmin();

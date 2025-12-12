@@ -2,6 +2,17 @@
 
 A complete React-based streaming overlay for tracking bonus hunts in slot games. Perfect for OBS integration with a transparent background and real-time statistics.
 
+## 📚 Documentation
+
+Complete documentation is available in the [DOCs folder](./DOCs/):
+- [Admin Setup Guide](./DOCs/ADMIN_SETUP_GUIDE.md)
+- [Authentication Setup](./DOCs/AUTHENTICATION_SETUP_GUIDE.md)
+- [Deployment Checklist](./DOCs/DEPLOYMENT_CHECKLIST.md)
+- [OAuth Setup Guide](./DOCs/OAUTH_SETUP_GUIDE.md)
+- [Role System Guide](./DOCs/ROLE_SYSTEM_GUIDE.md)
+- [Reorganization Details](./DOCs/REORGANIZATION_COMPLETE.md)
+- [And more...](./DOCs/)
+
 ## 🎯 Features
 
 - **Real-time Bonus Tracking**: Track multiple bonuses with slot names, bet sizes, RTP, and multipliers

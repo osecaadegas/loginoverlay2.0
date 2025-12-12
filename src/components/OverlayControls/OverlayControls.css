@@ -961,6 +961,146 @@
   max-width: 900px;
 }
 
+.layout-content {
+  max-width: 900px;
+}
+
+.layout-main-title {
+  color: #d4af37;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.layout-widget-section {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  transition: all 0.3s ease;
+}
+
+.layout-widget-section:hover {
+  border-color: rgba(212, 175, 55, 0.4);
+  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.15);
+}
+
+.layout-widget-header {
+  margin-bottom: 1rem;
+}
+
+.layout-widget-header h4 {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.layout-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.layout-switch-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.layout-switch-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(212, 175, 55, 0.3);
+}
+
+.layout-switch-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.layout-switch-label .layout-icon {
+  font-size: 1.25rem;
+}
+
+.layout-switch-item input[type="radio"] {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.layout-switch-item .toggle-switch {
+  font-size: 17px;
+  position: relative;
+  display: inline-block;
+  width: 4.5em;
+  height: 2em;
+  perspective: 1000px;
+  flex-shrink: 0;
+}
+
+.layout-switch-item .toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ff3636;
+  transition: 0.1s;
+  transition-delay: 0.2s;
+  border-radius: 30px;
+}
+
+.layout-switch-item .toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 1.4em;
+  width: 1.4em;
+  border-radius: 20px;
+  left: 0.3em;
+  bottom: 0.3em;
+  background-color: white;
+  transition-delay: 0.2s;
+  transition: 0.1s;
+  transform: translateX(0) rotateX(0);
+}
+
+.layout-switch-item input[type="radio"]:checked + .toggle-switch .toggle-slider {
+  transition-delay: 0.2s;
+  background-color: #d4af37;
+}
+
+.layout-switch-item input[type="radio"]:focus + .toggle-switch .toggle-slider {
+  transition-delay: 0.2s;
+  box-shadow: 0 0 1px #d4af37;
+}
+
+.layout-switch-item input[type="radio"]:checked + .toggle-switch .toggle-slider:before {
+  transform: translateX(2.5em) rotateX(-180deg);
+  transition-delay: 0.2s;
+  transition-duration: 0.1s;
+}
+
+.layout-switch-item input[type="radio"]:not(:checked) + .toggle-switch .toggle-slider:before {
+  transform: translateX(0) rotateX(0);
+  transition-delay: 0.2s;
+}
+
+.layout-switch-item .toggle-switch-handle {
+  display: none;
+}
+
 .style-section {
   background: rgba(0, 0, 0, 0.2);
   border: 1px solid rgba(212, 175, 55, 0.2);

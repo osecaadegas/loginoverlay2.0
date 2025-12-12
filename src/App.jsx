@@ -20,22 +20,15 @@ import { checkUserAccess } from './utils/adminUtils';
 import BonusHuntStats from './components/BonusHuntStats/BonusHuntStats';
 import ModernCardLayout from './components/ModernCardLayout/ModernCardLayout';
 import ModernSidebarLayout from './components/ModernSidebarLayout/ModernSidebarLayout';
-import EditSlots from './components/EditSlots/EditSlots';
-import CustomizationPanel from './components/CustomizationPanel/CustomizationPanel';
-import TutorialPanel from './components/TutorialPanel/TutorialPanel';
 import GiveawayPanel from './components/GiveawayPanel/GiveawayPanel';
 import ArtAdPanel from './components/ArtAdPanel/ArtAdPanel';
 import TwitchChat from './components/TwitchChat/TwitchChat';
 import Blackjack from './components/Blackjack/Blackjack';
 import Mines from './components/Mines/Mines';
+import TheThugas from './components/TheThugas/TheThugas';
 import SlotManagerPage from './components/SlotManager/SlotManagerPage';
-import CustomizationPage from './components/CustomizationPanel/CustomizationPage';
 import GiveawayPage from './components/GiveawayPanel/GiveawayPage';
 import ArtAdPage from './components/ArtAdPanel/ArtAdPage';
-import TutorialPage from './components/TutorialPanel/TutorialPage';
-import WidgetsPage from './components/WidgetsPage/WidgetsPage';
-import SpotifyWidgetControl from './components/Widgets/SpotifyWidgetControl';
-import SpotifyWidgetDisplay from './components/Widgets/SpotifyWidgetDisplay';
 import { useStreamElements } from './context/StreamElementsContext';
 import ProtectedAdminRoute from './components/ProtectedRoute/ProtectedAdminRoute';
 import VoucherManager from './components/VoucherManager/VoucherManager';
@@ -43,6 +36,7 @@ import VoucherRedeemPage from './components/VoucherRedeemPage/VoucherRedeemPage'
 import GiveawayCreator from './components/GiveawayCreator/GiveawayCreator';
 import OverlayControls from './components/OverlayControls/OverlayControls';
 import Overlay from './components/Overlay/Overlay';
+import ProfilePage from './components/ProfilePage/ProfilePage';
 
 function AppContent({ isAdminOverlay = false }) {
   const location = useLocation();
@@ -390,12 +384,6 @@ function AppContent({ isAdminOverlay = false }) {
         setShowBHPanel(!showBHPanel);
         setShowStatsPanel(!showBHPanel); // Toggle stats panel with BH panel
         break;
-      case 'editSlots':
-        setShowEditSlots(true);
-        break;
-      case 'tutorial':
-        setShowTutorial(true);
-        break;
       case 'randomSlot':
         setShowRandomSlot(!showRandomSlot); // Toggle instead of just opening
         break;
@@ -466,9 +454,6 @@ function AppContent({ isAdminOverlay = false }) {
         setSelectedBonusId(bonusId);
         setShowBonusOpening(true);
       }} />}
-      {showEditSlots && <EditSlots onClose={() => setShowEditSlots(false)} />}
-      {showCustomization && <CustomizationPanel onClose={() => setShowCustomization(false)} />}
-      {showTutorial && <TutorialPanel onClose={() => setShowTutorial(false)} />}
       {showTournament && <TournamentPanel onClose={() => setShowTournament(false)} />}
       {showGiveaway && <GiveawayPanel onClose={() => setShowGiveaway(false)} />}
       {showRandomSlot && <RandomSlotPicker onClose={() => setShowRandomSlot(false)} />}
@@ -479,9 +464,6 @@ function AppContent({ isAdminOverlay = false }) {
       
       {/* Coin Flip */}
       {showCoinFlip && <CoinFlip onClose={() => setShowCoinFlip(false)} />}
-      
-      {/* Spotify Widget (only show if enabled in customization) */}
-      {showSpotify && <SpotifyWidget />}
       
       {/* Twitch Chat (only show if enabled in customization) */}
       {showTwitchChatWidget && <TwitchChat channel={localStorage.getItem('twitchChannel') || ''} position={chatSettings.position} width={chatSettings.width} height={chatSettings.height} />}
@@ -627,9 +609,11 @@ function App() {
                 <Route path="/games/roulette" element={<GamesPage gameType="roulette" />} />
                 <Route path="/games/blackjack" element={<Blackjack />} />
                 <Route path="/games/mines" element={<Mines />} />
+                <Route path="/games/thethugas" element={<TheThugas />} />
                 <Route path="/points" element={<StreamElementsPanel />} />
                 <Route path="/streamelements" element={<StreamElementsPanel />} />
                 <Route path="/points-manager" element={<PointsManager />} />
+                <Route path="/profile" element={<ProfilePage />} />
 
                 
                 {/* Premium Routes - For premium users */}
@@ -649,13 +633,6 @@ function App() {
                     <GiveawayCreator />
                   </ProtectedAdminRoute>
                 } />
-                <Route path="/webmod/edit-slots" element={
-                  <ProtectedAdminRoute>
-                    <EditSlots />
-                  </ProtectedAdminRoute>
-                } />
-                
-
                 
                 <Route path="/admin" element={<AdminPanel />} />
               </Routes>

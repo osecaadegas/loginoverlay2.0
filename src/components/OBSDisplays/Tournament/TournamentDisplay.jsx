@@ -1,4 +1,4 @@
-import './TournamentDisplay.css';
+import './styles/TournamentDisplay.css';
 
 export default function TournamentDisplay({ tournamentData, position }) {
   if (!tournamentData || !tournamentData.active || !tournamentData.data) {
@@ -64,6 +64,28 @@ export default function TournamentDisplay({ tournamentData, position }) {
     const isWinner2 = match.winner === match.player2;
     const isActiveMatch = index === activeMatchIndex;
 
+    // Calculate X multipliers
+    const matchData = match.data || {};
+    const p1Data = matchData.player1 || {};
+    const p2Data = matchData.player2 || {};
+    
+    const calculateX = (playerData) => {
+      const bet = parseFloat(playerData.bet);
+      if (!bet || bet === 0) return null;
+      
+      if (format === 'bo3') {
+        const total = (parseFloat(playerData.payout1) || 0) + 
+                      (parseFloat(playerData.payout2) || 0) + 
+                      (parseFloat(playerData.payout3) || 0);
+        return total / bet;
+      }
+      const payout = parseFloat(playerData.payout);
+      return payout ? payout / bet : null;
+    };
+
+    const player1X = calculateX(p1Data);
+    const player2X = calculateX(p2Data);
+
     return (
       <div key={index} className={`bracket-match-cell ${isActiveMatch ? 'current-match' : 'inactive-match'}`}>
         {/* Player 1 Card */}
@@ -76,6 +98,9 @@ export default function TournamentDisplay({ tournamentData, position }) {
             )}
             <img src={slot1?.image || '/placeholder-slot.png'} alt={slot1?.name} />
             <div className="mini-card-name">{player1}</div>
+            {player1X !== null && (
+              <div className="multiplier-badge">{player1X.toFixed(2)}x</div>
+            )}
           </div>
         </div>
 
@@ -92,6 +117,9 @@ export default function TournamentDisplay({ tournamentData, position }) {
             )}
             <img src={slot2?.image || '/placeholder-slot.png'} alt={slot2?.name} />
             <div className="mini-card-name">{player2}</div>
+            {player2X !== null && (
+              <div className="multiplier-badge">{player2X.toFixed(2)}x</div>
+            )}
           </div>
         </div>
       </div>
@@ -99,7 +127,7 @@ export default function TournamentDisplay({ tournamentData, position }) {
   };
 
   return (
-    <div className={`bracket-widget-wrapper ${currentPhase}`} style={{ left: `${xPos}px`, top: `${yPos}px` }}>
+    <div className={`bracket-widget-wrapper ${currentPhase}`} style={{ left: `${xPos}px`, bottom: `${yPos}px` }}>
       <div className="bracket-widget-display">
         <div className="bracket-display-header">
           <div className="bracket-phase-tabs">

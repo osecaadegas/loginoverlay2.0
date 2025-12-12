@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAdmin } from '../../hooks/useAdmin';
 import { useEffect } from 'react';
 import GiveawayPanel from './GiveawayPanel';
-import '../CustomizationPanel/CustomizationPage.css';
 
 const GiveawayPage = () => {
   const { isAdmin, isModerator, isPremium, loading } = useAdmin();

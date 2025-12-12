@@ -8,10 +8,25 @@ export default function ProfilePage() {
   const [avatarUrl, setAvatarUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
+  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+  const [selectedAvatar, setSelectedAvatar] = useState('');
+  const [inventory, setInventory] = useState([]);
+
+  const avatarOptions = [
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=1',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=2',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=3',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=4',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=5',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=6',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=7',
+    'https://api.dicebear.com/7.x/avataaars/svg?seed=8',
+  ];
 
   useEffect(() => {
     if (user) {
       loadAvatar();
+      loadInventory();
     }
   }, [user]);
 
@@ -26,9 +41,55 @@ export default function ProfilePage() {
       if (error && error.code !== 'PGRST116') throw error;
       if (data?.avatar_url) {
         setAvatarUrl(data.avatar_url);
+        setSelectedAvatar(data.avatar_url);
+      } else if (user?.user_metadata?.avatar_url) {
+        setAvatarUrl(user.user_metadata.avatar_url);
+        setSelectedAvatar(user.user_metadata.avatar_url);
+      } else {
+        setSelectedAvatar(avatarOptions[0]);
       }
     } catch (err) {
       console.error('Error loading avatar:', err);
+    }
+  };
+
+  const loadInventory = async () => {
+    try {
+      // Placeholder for inventory loading - you'll need to create this table
+      // For now, we'll show some mock data
+      setInventory([
+        { id: 1, name: 'Golden Trophy', type: 'achievement', icon: '🏆', rarity: 'legendary' },
+        { id: 2, name: 'Silver Medal', type: 'achievement', icon: '🥈', rarity: 'rare' },
+        { id: 3, name: 'Lucky Charm', type: 'item', icon: '🍀', rarity: 'common' },
+        { id: 4, name: 'Diamond Ring', type: 'item', icon: '💎', rarity: 'epic' },
+      ]);
+    } catch (err) {
+      console.error('Error loading inventory:', err);
+    }
+  };
+
+  const handleAvatarSelect = async (avatar) => {
+    setSelectedAvatar(avatar);
+    setAvatarUrl(avatar);
+    
+    // Update user metadata and profile
+    try {
+      await supabase.auth.updateUser({
+        data: { avatar_url: avatar }
+      });
+
+      await supabase
+        .from('user_profiles')
+        .upsert({
+          user_id: user.id,
+          avatar_url: avatar,
+          updated_at: new Date().toISOString()
+        });
+
+      setMessage({ type: 'success', text: 'Avatar updated successfully!' });
+      setShowAvatarPicker(false);
+    } catch (error) {
+      setMessage({ type: 'error', text: 'Failed to update avatar' });
     }
   };
 
@@ -92,24 +153,32 @@ export default function ProfilePage() {
         <div className="profile-content">
           <div className="profile-card">
             <div className="profile-avatar-container">
-              {avatarUrl ? (
-                <img src={avatarUrl} alt="Avatar" className="profile-avatar-large" />
+              {(avatarUrl || selectedAvatar) ? (
+                <img src={avatarUrl || selectedAvatar} alt="Avatar" className="profile-avatar-large" />
               ) : (
                 <div className="profile-avatar-large profile-avatar-placeholder">
                   {user?.email?.charAt(0).toUpperCase()}
                 </div>
               )}
-              <label className="profile-avatar-upload" htmlFor="avatar-upload">
-                📷 Change Photo
-              </label>
-              <input
-                id="avatar-upload"
-                type="file"
-                accept="image/*"
-                onChange={uploadAvatar}
-                disabled={uploading}
-                style={{ display: 'none' }}
-              />
+              <div className="profile-avatar-actions">
+                <button 
+                  className="profile-avatar-btn" 
+                  onClick={() => setShowAvatarPicker(true)}
+                >
+                  🎨 Choose Avatar
+                </button>
+                <label className="profile-avatar-upload" htmlFor="avatar-upload">
+                  📷 Upload Custom
+                </label>
+                <input
+                  id="avatar-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={uploadAvatar}
+                  disabled={uploading}
+                  style={{ display: 'none' }}
+                />
+              </div>
             </div>
             <h2>{user?.email}</h2>
             <p className="profile-id">User ID: {user?.id.substring(0, 8)}...</p>
@@ -133,7 +202,59 @@ export default function ProfilePage() {
               </label>
             </div>
           </div>
+
+          <div className="inventory-card">
+            <h3>🎒 Inventory</h3>
+            <p className="inventory-subtitle">Your collected items and achievements</p>
+            <div className="inventory-grid">
+              {inventory.length > 0 ? (
+                inventory.map(item => (
+                  <div key={item.id} className={`inventory-item rarity-${item.rarity}`}>
+                    <div className="item-icon">{item.icon}</div>
+                    <div className="item-info">
+                      <div className="item-name">{item.name}</div>
+                      <div className="item-type">{item.type}</div>
+                    </div>
+                    <div className={`item-rarity ${item.rarity}`}>
+                      {item.rarity}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="inventory-empty">
+                  <p>📦 Your inventory is empty</p>
+                  <p className="inventory-empty-subtitle">Earn items and achievements by participating in events!</p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
+
+        {/* Avatar Picker Modal */}
+        {showAvatarPicker && (
+          <div className="avatar-picker-overlay" onClick={() => setShowAvatarPicker(false)}>
+            <div className="avatar-picker-card" onClick={(e) => e.stopPropagation()}>
+              <h3 className="avatar-picker-title">Choose Your Avatar</h3>
+              <div className="avatar-grid">
+                {avatarOptions.map((avatar, index) => (
+                  <img
+                    key={index}
+                    src={avatar}
+                    alt={`Avatar ${index + 1}`}
+                    className={`avatar-option ${selectedAvatar === avatar ? 'selected' : ''}`}
+                    onClick={() => handleAvatarSelect(avatar)}
+                  />
+                ))}
+              </div>
+              <button 
+                className="avatar-picker-close" 
+                onClick={() => setShowAvatarPicker(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

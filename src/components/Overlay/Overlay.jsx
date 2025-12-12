@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import './Overlay.css';
-import BonusList from '../BonusList/BonusList';
-import TournamentDisplay from '../TournamentDisplay/TournamentDisplay';
+import BonusHuntDisplay from '../OBSDisplays/BonusHunt/BonusHuntDisplay';
+import TournamentDisplay from '../OBSDisplays/Tournament/TournamentDisplay';
+import SessionStatsDisplay from '../OBSDisplays/SessionStats/SessionStatsDisplay';
 
 export default function Overlay() {
   const [searchParams] = useSearchParams();
@@ -78,54 +79,18 @@ export default function Overlay() {
     >
       {/* Bonus Hunt Tracker */}
       {widgets.bonusHunt?.enabled && (
-        <div 
-          className="overlay-widget bonus-hunt"
-          style={{
-            left: widgets.bonusHunt.position?.x || 50,
-            top: widgets.bonusHunt.position?.y || 50
-          }}
-        >
-          <BonusList
-            bonuses={widgets.bonusHunt.bonusList || []}
-            showStatistics={widgets.bonusHunt.showStatistics}
-            startMoney={widgets.bonusHunt.startMoney}
-            targetMoney={widgets.bonusHunt.targetMoney}
-          />
-        </div>
+        <BonusHuntDisplay 
+          bonusHuntData={widgets.bonusHunt}
+          position={widgets.bonusHunt.position}
+        />
       )}
 
       {/* Session Stats */}
       {widgets.sessionStats?.enabled && (
-        <div 
-          className="overlay-widget session-stats"
-          style={{
-            left: widgets.sessionStats.position?.x || 50,
-            top: widgets.sessionStats.position?.y || 200
-          }}
-        >
-          <div className="widget-header">
-            <span className="widget-icon">📊</span>
-            <h3>Session Stats</h3>
-          </div>
-          <div className="widget-content">
-            <div className="stat-row">
-              <span className="stat-label">Spins:</span>
-              <span className="stat-value">0</span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-label">Wagered:</span>
-              <span className="stat-value">€0.00</span>
-            </div>
-            <div className="stat-row">
-              <span className="stat-label">Won:</span>
-              <span className="stat-value">€0.00</span>
-            </div>
-            <div className="stat-row highlight">
-              <span className="stat-label">Profit:</span>
-              <span className="stat-value">€0.00</span>
-            </div>
-          </div>
-        </div>
+        <SessionStatsDisplay 
+          sessionStatsData={widgets.sessionStats}
+          position={widgets.sessionStats.position}
+        />
       )}
 
       {/* Recent Wins */}

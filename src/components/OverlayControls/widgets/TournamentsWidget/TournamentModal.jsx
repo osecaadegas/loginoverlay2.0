@@ -284,6 +284,52 @@ export default function TournamentModal({ overlay, onClose, slots, updateSetting
                     finals: 'Finals'
                   };
                   
+                  const calculateMultiplier = (bet, payout) => {
+                    const betNum = parseFloat(bet);
+                    const payoutNum = parseFloat(payout);
+                    if (isNaN(betNum) || isNaN(payoutNum) || betNum === 0) return 0;
+                    return payoutNum / betNum;
+                  };
+
+                  const autoCalculateWinner = (matchIndex) => {
+                    const match = currentData.matches[matchIndex];
+                    const matchData = match.data || {};
+                    const p1Data = matchData.player1 || {};
+                    const p2Data = matchData.player2 || {};
+
+                    const isBo3 = currentData.format === 'bo3';
+                    let p1X, p2X;
+
+                    if (isBo3) {
+                      // For BO3, sum all payouts
+                      const p1Total = (parseFloat(p1Data.payout1) || 0) + (parseFloat(p1Data.payout2) || 0) + (parseFloat(p1Data.payout3) || 0);
+                      const p2Total = (parseFloat(p2Data.payout1) || 0) + (parseFloat(p2Data.payout2) || 0) + (parseFloat(p2Data.payout3) || 0);
+                      p1X = calculateMultiplier(p1Data.bet, p1Total);
+                      p2X = calculateMultiplier(p2Data.bet, p2Total);
+                    } else {
+                      p1X = calculateMultiplier(p1Data.bet, p1Data.payout);
+                      p2X = calculateMultiplier(p2Data.bet, p2Data.payout);
+                    }
+
+                    // Auto-select winner based on higher X
+                    if (p1X > 0 || p2X > 0) {
+                      const tournamentData = { ...currentData };
+                      tournamentData.matches[matchIndex].winner = p1X > p2X ? match.player1 : match.player2;
+                      
+                      const newSettings = {
+                        ...overlay.settings,
+                        widgets: {
+                          ...overlay.settings.widgets,
+                          tournaments: {
+                            ...overlay.settings.widgets.tournaments,
+                            data: tournamentData
+                          }
+                        }
+                      };
+                      updateSettings(newSettings);
+                    }
+                  };
+
                   const setMatchWinner = (matchIndex, winnerId) => {
                     const tournamentData = { ...currentData };
                     tournamentData.matches[matchIndex].winner = winnerId;
@@ -399,7 +445,10 @@ export default function TournamentModal({ overlay, onClose, slots, updateSetting
                                               type="number"
                                               className="match-input"
                                               defaultValue={player1Data.payout1 || ''}
-                                              onBlur={(e) => savePlayerData('player1', 'payout1', e.target.value)}
+                                              onBlur={(e) => {
+                                                savePlayerData('player1', 'payout1', e.target.value);
+                                                setTimeout(() => autoCalculateWinner(index), 100);
+                                              }}
                                               placeholder="0"
                                               disabled={!isCurrentMatch}
                                             />
@@ -410,7 +459,10 @@ export default function TournamentModal({ overlay, onClose, slots, updateSetting
                                               type="number"
                                               className="match-input"
                                               defaultValue={player1Data.payout2 || ''}
-                                              onBlur={(e) => savePlayerData('player1', 'payout2', e.target.value)}
+                                              onBlur={(e) => {
+                                                savePlayerData('player1', 'payout2', e.target.value);
+                                                setTimeout(() => autoCalculateWinner(index), 100);
+                                              }}
                                               placeholder="0"
                                               disabled={!isCurrentMatch}
                                             />
@@ -421,7 +473,10 @@ export default function TournamentModal({ overlay, onClose, slots, updateSetting
                                               type="number"
                                               className="match-input"
                                               defaultValue={player1Data.payout3 || ''}
-                                              onBlur={(e) => savePlayerData('player1', 'payout3', e.target.value)}
+                                              onBlur={(e) => {
+                                                savePlayerData('player1', 'payout3', e.target.value);
+                                                setTimeout(() => autoCalculateWinner(index), 100);
+                                              }}
                                               placeholder="0"
                                               disabled={!isCurrentMatch}
                                             />
@@ -434,7 +489,10 @@ export default function TournamentModal({ overlay, onClose, slots, updateSetting
                                             type="number"
                                             className="match-input"
                                             defaultValue={player1Data.payout || ''}
-                                            onBlur={(e) => savePlayerData('player1', 'payout', e.target.value)}
+                                            onBlur={(e) => {
+                                              savePlayerData('player1', 'payout', e.target.value);
+                                              setTimeout(() => autoCalculateWinner(index), 100);
+                                            }}
                                             placeholder="0.00"
                                             disabled={!isCurrentMatch}
                                           />
@@ -484,7 +542,10 @@ export default function TournamentModal({ overlay, onClose, slots, updateSetting
                                               type="number"
                                               className="match-input"
                                               defaultValue={player2Data.payout1 || ''}
-                                              onBlur={(e) => savePlayerData('player2', 'payout1', e.target.value)}
+                                              onBlur={(e) => {
+                                                savePlayerData('player2', 'payout1', e.target.value);
+                                                setTimeout(() => autoCalculateWinner(index), 100);
+                                              }}
                                               placeholder="0"
                                               disabled={!isCurrentMatch}
                                             />
@@ -495,7 +556,10 @@ export default function TournamentModal({ overlay, onClose, slots, updateSetting
                                               type="number"
                                               className="match-input"
                                               defaultValue={player2Data.payout2 || ''}
-                                              onBlur={(e) => savePlayerData('player2', 'payout2', e.target.value)}
+                                              onBlur={(e) => {
+                                                savePlayerData('player2', 'payout2', e.target.value);
+                                                setTimeout(() => autoCalculateWinner(index), 100);
+                                              }}
                                               placeholder="0"
                                               disabled={!isCurrentMatch}
                                             />
@@ -506,7 +570,10 @@ export default function TournamentModal({ overlay, onClose, slots, updateSetting
                                               type="number"
                                               className="match-input"
                                               defaultValue={player2Data.payout3 || ''}
-                                              onBlur={(e) => savePlayerData('player2', 'payout3', e.target.value)}
+                                              onBlur={(e) => {
+                                                savePlayerData('player2', 'payout3', e.target.value);
+                                                setTimeout(() => autoCalculateWinner(index), 100);
+                                              }}
                                               placeholder="0"
                                               disabled={!isCurrentMatch}
                                             />
@@ -519,7 +586,10 @@ export default function TournamentModal({ overlay, onClose, slots, updateSetting
                                             type="number"
                                             className="match-input"
                                             defaultValue={player2Data.payout || ''}
-                                            onBlur={(e) => savePlayerData('player2', 'payout', e.target.value)}
+                                            onBlur={(e) => {
+                                              savePlayerData('player2', 'payout', e.target.value);
+                                              setTimeout(() => autoCalculateWinner(index), 100);
+                                            }}
                                             placeholder="0.00"
                                             disabled={!isCurrentMatch}
                                           />
